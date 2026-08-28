@@ -146,55 +146,73 @@ Salvar Triagem
 </div>
 
 <script>
-  function carregarPacientes() {
-  fetch("/pacientes")
-    .then(r => {
-      if (!r.ok) {
-        throw new Error("Erro ao buscar pacientes");
-      }
+<script>
+function carregarPacientes() {
+    fetch("/pacientes")
+        .then(r => {
+            if (!r.ok) {
+                throw new Error("Erro ao buscar pacientes: " + r.status);
+            }
 
-      return r.json();
-    })
-    .then(pacientes => {
-      const div = document.getElementById("fila-pacientes");
-      const fila = pacientes.filter(p => p.status === "triagem");
+            return r.json();
+        })
+        .then(pacientes => {
 
-      if (fila.length === 0) {
-        div.innerHTML =
-          "<p style='color:#888; text-align:center;'>Nenhum paciente aguardando.</p>";
-        return;
-      }
+            console.log("Pacientes recebidos:", pacientes);
 
-      div.innerHTML = "";
+            const div = document.getElementById("fila-pacientes");
 
-      fila.forEach(p => {
-        const item = document.createElement("div");
-        item.className = "fila-item";
+            const fila = pacientes.filter(p => p.status === "triagem");
 
-        item.innerHTML = `
-          <div>
-            <strong>${p.nome}</strong><br>
-            <small>CPF: ${p.cpf || "-"} | Tipo: ${p.tipo || "-"}</small>
-          </div>
+            if (fila.length === 0) {
+                div.innerHTML =
+                    "<p style='color:#888; text-align:center;'>Nenhum paciente aguardando.</p>";
+                return;
+            }
 
-          <button
-            class="btn-tv"
-            onclick="chamarNaTV('${p.nome}')"
-          >
-            📺 Chamar na TV
-          </button>
-        `;
+            div.innerHTML = "";
 
-        div.appendChild(item);
-      });
-    })
-    .catch(erro => {
-      console.error(erro);
+            fila.forEach(p => {
 
-      document.getElementById("fila-pacientes").innerHTML =
-        "<p style='color:red; text-align:center;'>Erro ao carregar pacientes.</p>";
-    });
+                const item = document.createElement("div");
+                item.className = "fila-item";
+
+                item.innerHTML = `
+                    <div>
+                        <strong>${p.nome || "Sem nome"}</strong><br>
+                        <small>
+                            CPF: ${p.cpf || "-"} |
+                            Tipo: ${p.tipo || "-"}
+                        </small>
+                    </div>
+
+                    <button
+                        class="btn-tv"
+                        onclick="chamarNaTV('${p.nome}')"
+                    >
+                        📺 Chamar na TV
+                    </button>
+                `;
+
+                div.appendChild(item);
+            });
+        })
+        .catch(erro => {
+
+            console.error("ERRO:", erro);
+
+            document.getElementById("fila-pacientes").innerHTML =
+                "<p style='color:red; text-align:center;'>" +
+                "Erro ao carregar pacientes. " +
+                erro.message +
+                "</p>";
+        });
 }
+
+
+// CARREGA OS PACIENTES ASSIM QUE A PÁGINA ABRIR
+carregarPacientes();
+</script>
 
 
 </script>
