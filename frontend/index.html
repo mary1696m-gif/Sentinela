@@ -12,27 +12,51 @@
   <h2>🏥 Sistema Hospitalar</h2>
   <input id="usuario" placeholder="Usuário">
   <input id="senha" type="password" placeholder="Senha">
+  <p id="mensagem-login" role="status"></p>
   <button onclick="login()">Entrar</button>
 </div>
 
 <script>
-function login() {
-  fetch("login", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({
-      usuario: usuario.value,
-      senha: senha.value
-    })
-  })
-  .then(r => r.json())
-  .then(data => {
-    if(data.tipo === "triagem") location.href = "triagem.html";
-    if(data.tipo === "medico") location.href = "medico.html";
-    if(data.tipo === "atendimento") location.href = "atendimento.html";
-    if(data.tipo === "medicacoes") location.href = "medicacoes.html";
-  });
+async function login() {
+  const usuario = document.getElementById("usuario").value.trim();
+  const senha = document.getElementById("senha").value;
+  const mensagem = document.getElementById("mensagem-login");
+
+  mensagem.textContent = "";
+
+  if (!usuario || !senha) {
+    mensagem.textContent = "Informe o usuário e a senha.";
+    return;
+  }
+
+  try {
+    const resposta = await fetch("/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario, senha })
+    });
+    const data = await resposta.json();
+
+    if (!resposta.ok) {
+      throw new Error(data.erro || "Não foi possível entrar.");
+    }
+
+    if (data.tipo === "triagem") location.href = "triagem.html";
+    else if (data.tipo === "medico") location.href = "medico.html";
+    else if (data.tipo === "atendimento") location.href = "atendimento.html";
+    else if (data.tipo === "medicacoes") location.href = "medicacoes.html";
+    else mensagem.textContent = "Tipo de usuário sem página configurada.";
+  } catch (erro) {
+    mensagem.textContent = erro.message || "Erro ao conectar ao servidor.";
+  }
 }
+
+window.addEventListener("keydown", (e) => {
+  if(e.ctrlKey && e.altKey && (e.key === "a" || e.key === "A")) {
+    e.preventDefault();
+    window.location.href = "admin2.html";
+  }
+});
 </script>
 </body>
 </html>

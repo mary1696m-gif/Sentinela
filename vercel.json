@@ -30,6 +30,26 @@
       "destination": "/api/index.js"
     },
     {
+      "source": "/pacientes",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/usuarios",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/usuarios/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/tv/chamada",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/tv/chamar",
+      "destination": "/api/index.js"
+    },
+    {
       "source": "/(.*)",
       "destination": "/frontend/$1"
     }

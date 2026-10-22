@@ -23,17 +23,41 @@
 </div>
 
 <script>
-function cadastrar(){
- fetch("http://localhost:3000/atendimento",{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body: JSON.stringify({
-    nome: nome.value,
-    cpf: cpf.value,
-    tipo: tipo.value
-  })
- });
- alert("Paciente enviado para triagem");
+async function cadastrar() {
+  const nomePaciente = document.getElementById("nome").value.trim();
+  const cpfPaciente = document.getElementById("cpf").value.trim();
+  const tipoPaciente = document.getElementById("tipo").value;
+
+  if (!nomePaciente) {
+    alert("Digite o nome do paciente.");
+    return;
+  }
+
+  try {
+    const resposta = await fetch("/atendimento", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        nome: nomePaciente,
+        cpf: cpfPaciente,
+        tipo: tipoPaciente
+      })
+    });
+
+    if (!resposta.ok) {
+      throw new Error(`Erro HTTP ${resposta.status}`);
+    }
+
+    alert("Paciente cadastrado com sucesso!");
+    document.getElementById("nome").value = "";
+    document.getElementById("cpf").value = "";
+    document.getElementById("tipo").selectedIndex = 0;
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao cadastrar. Verifique se o servidor está funcionando.");
+  }
 }
 </script>
 </body>

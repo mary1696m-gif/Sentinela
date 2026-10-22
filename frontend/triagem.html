@@ -100,6 +100,7 @@
 
 
 <h2>🏥 Triagem Hospitalar</h2>
+<input id="pacienteId" type="hidden">
 <input id="nome" placeholder="Nome">
 
 <select id="sintoma">
@@ -146,74 +147,154 @@ Salvar Triagem
 </div>
 
 <script>
-<script>
-function carregarPacientes() {
-    fetch("/pacientes")
-        .then(r => {
-            if (!r.ok) {
-                throw new Error("Erro ao buscar pacientes: " + r.status);
-            }
+async function carregarPacientes() {
+  const div = document.getElementById("fila-pacientes");
 
-            return r.json();
-        })
-        .then(pacientes => {
+  div.textContent = "Carregando pacientes...";
 
-            console.log("Pacientes recebidos:", pacientes);
+  try {
+    const resposta = await fetch("/pacientes");
 
-            const div = document.getElementById("fila-pacientes");
+    if (!resposta.ok) {
+      throw new Error(`Erro HTTP ${resposta.status}`);
+    }
 
-            const fila = pacientes.filter(p => p.status === "triagem");
+    const dados = await resposta.json();
 
-            if (fila.length === 0) {
-                div.innerHTML =
-                    "<p style='color:#888; text-align:center;'>Nenhum paciente aguardando.</p>";
-                return;
-            }
+    // Aceita tanto um array quanto o objeto completo do db.json
+    const pacientes = Array.isArray(dados)
+      ? dados
+      : dados.pacientes;
 
-            div.innerHTML = "";
+    if (!Array.isArray(pacientes)) {
+      throw new Error("A resposta não contém a lista de pacientes.");
+    }
 
-            fila.forEach(p => {
+    const fila = pacientes.filter(p =>
+      p.status === "triagem" && p.nome?.trim()
+    );
 
-                const item = document.createElement("div");
-                item.className = "fila-item";
+    div.replaceChildren();
 
-                item.innerHTML = `
-                    <div>
-                        <strong>${p.nome || "Sem nome"}</strong><br>
-                        <small>
-                            CPF: ${p.cpf || "-"} |
-                            Tipo: ${p.tipo || "-"}
-                        </small>
-                    </div>
+    if (fila.length === 0) {
+      div.textContent = "Nenhum paciente aguardando triagem.";
+      return;
+    }
 
-                    <button
-                        class="btn-tv"
-                        onclick="chamarNaTV('${p.nome}')"
-                    >
-                        📺 Chamar na TV
-                    </button>
-                `;
+    fila.forEach(p => {
+      const item = document.createElement("div");
+      item.className = "fila-item";
 
-                div.appendChild(item);
-            });
-        })
-        .catch(erro => {
+      const dadosPaciente = document.createElement("div");
+      const nome = document.createElement("strong");
+      nome.textContent = p.nome;
 
-            console.error("ERRO:", erro);
+      const detalhes = document.createElement("small");
+      detalhes.textContent =
+        `CPF: ${p.cpf || "-"} | Tipo: ${p.tipo || "-"}`;
 
-            document.getElementById("fila-pacientes").innerHTML =
-                "<p style='color:red; text-align:center;'>" +
-                "Erro ao carregar pacientes. " +
-                erro.message +
-                "</p>";
-        });
+      dadosPaciente.append(nome, document.createElement("br"), detalhes);
+
+      const botao = document.createElement("button");
+      botao.className = "btn-tv";
+      botao.textContent = "📺 Chamar na TV";
+
+      botao.addEventListener("click", async () => {
+        document.getElementById("nome").value = p.nome;
+        document.getElementById("pacienteId").value = p.id;
+        await chamarNaTV(p.nome);
+      });
+
+      item.append(dadosPaciente, botao);
+      div.appendChild(item);
+    });
+
+  } catch (erro) {
+    console.error("Erro ao carregar pacientes:", erro);
+    div.textContent =
+      "Não foi possível carregar os pacientes. Verifique o servidor.";
+  }
 }
 
+async function chamarNaTV(nome) {
+  try {
+    const resposta = await fetch("/tv/chamar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        paciente: nome,
+        localTipo: "GUICHÊ",
+        localNumero: "01"
+      })
+    });
+    const dados = await resposta.json();
 
-// CARREGA OS PACIENTES ASSIM QUE A PÁGINA ABRIR
-carregarPacientes();
-</script>
+    if (!resposta.ok) {
+      throw new Error(dados.erro || "Não foi possível chamar o paciente.");
+    }
 
+    alert("Paciente chamado na TV!");
+  } catch (erro) {
+    console.error("Erro ao chamar paciente:", erro);
+    alert(erro.message || "Não foi possível chamar o paciente na TV.");
+  }
+}
+
+async function salvar() {
+  const nome = document.getElementById("nome").value.trim();
+  const pacienteId = document.getElementById("pacienteId").value;
+  const sintoma = document.getElementById("sintoma").value;
+  const temperatura = document.getElementById("temp").value;
+  const alergia = document.getElementById("alergia").value.trim();
+  const observacao = document.getElementById("observacao").value.trim();
+  const resultado = document.getElementById("resultado");
+
+  resultado.textContent = "";
+
+  if (!nome) {
+    resultado.textContent = "Selecione um paciente na lista ou informe o nome.";
+    return;
+  }
+
+  if (temperatura !== "" && (!Number.isFinite(Number(temperatura)) || Number(temperatura) < 0 || Number(temperatura) > 100)) {
+    resultado.textContent = "Informe uma temperatura válida.";
+    return;
+  }
+
+  try {
+    const resposta = await fetch("/triagem", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        pacienteId: pacienteId || null,
+        nome,
+        sintoma,
+        temperatura,
+        alergia,
+        observacao
+      })
+    });
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      throw new Error(dados.erro || "Não foi possível salvar a triagem.");
+    }
+
+    resultado.textContent = "Triagem salva com sucesso.";
+    document.getElementById("pacienteId").value = "";
+    document.getElementById("nome").value = "";
+    document.getElementById("sintoma").selectedIndex = 0;
+    document.getElementById("temp").value = "";
+    document.getElementById("alergia").value = "";
+    document.getElementById("observacao").value = "";
+    await carregarPacientes();
+  } catch (erro) {
+    console.error("Erro ao salvar triagem:", erro);
+    resultado.textContent = erro.message || "Erro ao salvar a triagem.";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", carregarPacientes);
 
 </script>
 

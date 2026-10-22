@@ -1,0 +1,42 @@
+{
+  "usuarios": [
+    {
+      "id": 1792597186276,
+      "usuario": "mariana",
+      "senha": "123",
+      "tipo": "medico"
+    },
+    {
+      "id": 1792597285421,
+      "usuario": "pedro",
+      "senha": "123",
+      "tipo": "atendimento"
+    },
+    {
+      "id": 1792673540034,
+      "usuario": "ana",
+      "senha": "123",
+      "tipo": "triagem"
+    }
+  ],
+  "pacientes": [
+    {
+      "id": 1792673515530,
+      "nome": "Julia",
+      "cpf": "09132761112",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-10-22T12:51:55.530Z"
+    },
+    {
+      "id": 1792674470408,
+      "nome": "mariana",
+      "cpf": "09132771122",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-10-22T13:07:50.408Z"
+    }
+  ],
+  "triagens": [],
+  "consultas": []
+}

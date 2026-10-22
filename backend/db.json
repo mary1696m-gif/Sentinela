@@ -19,6 +19,24 @@
       "usuario": "medicacoes",
       "senha": "123",
       "tipo": "medicacoes"
+    },
+    {
+      "id": 1792675428585,
+      "usuario": "ana",
+      "senha": "123",
+      "tipo": "triagem"
+    },
+    {
+      "id": 1792675451145,
+      "usuario": "pedro",
+      "senha": "123",
+      "tipo": "atendimento"
+    },
+    {
+      "id": 1792678414787,
+      "usuario": "medicações",
+      "senha": "123",
+      "tipo": "medicacoes"
     }
   ],
   "pacientes": [
@@ -101,6 +119,22 @@
       "tipo": "Particular",
       "status": "triagem",
       "createdAt": "2026-08-06T13:23:15.261Z"
+    },
+    {
+      "id": 1792675479345,
+      "nome": "sarah",
+      "cpf": "4354364647",
+      "tipo": "Particular",
+      "status": "aguardando_medico",
+      "createdAt": "2026-10-22T13:24:39.345Z"
+    },
+    {
+      "id": 1792678315870,
+      "nome": "julia",
+      "cpf": "5454664",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-10-22T14:11:55.870Z"
     }
   ],
   "triagens": [
@@ -258,6 +292,18 @@
       "risco": "vermelho",
       "status": "aguardando_medico",
       "createdAt": "2026-06-02T13:06:29.261Z"
+    },
+    {
+      "id": 1792678286243,
+      "pacienteId": "1792675479345",
+      "nome": "sarah",
+      "sintoma": "tosse",
+      "temperatura": 45,
+      "alergia": "cchxh",
+      "observacao": "",
+      "risco": "vermelho",
+      "status": "aguardando_medico",
+      "createdAt": "2026-10-22T14:11:26.243Z"
     }
   ],
   "consultas": [
@@ -396,6 +442,31 @@
       "medicacao": "Omeprazol",
       "obs": "rththr",
       "createdAt": "2026-06-09T14:43:30.683Z"
+    },
+    {
+      "id": 1792678372547,
+      "paciente": "test",
+      "diagnostico": "jsgdjksgj",
+      "medicacao": "Ibuprofeno",
+      "obs": "",
+      "createdAt": "2026-10-22T14:12:52.547Z"
+    },
+    {
+      "id": 1792678483746,
+      "paciente": "sarah",
+      "diagnostico": "colica",
+      "medicacao": "Ibuprofeno",
+      "obs": "nao",
+      "createdAt": "2026-10-22T14:14:43.747Z"
+    }
+  ],
+  "chamadas": [
+    {
+      "id": 1792678087868,
+      "paciente": "sarah",
+      "localTipo": "GUICHÊ",
+      "localNumero": "01",
+      "createdAt": "2026-10-22T14:08:07.868Z"
     }
   ]
 }
