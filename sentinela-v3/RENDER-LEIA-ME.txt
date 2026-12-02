@@ -1,0 +1,19 @@
+SENTINELA - PUBLICAÇÃO NO RENDER
+
+CONFIGURAÇÃO DO SERVIÇO
+- Tipo: Web Service
+- Runtime: Node
+- Root Directory: deixe em branco se os arquivos de sentinela-v3 estiverem diretamente na raiz do repositório. Se você enviar a pasta sentinela-v3 inteira para o repositório, use sentinela-v3.
+- Build Command: npm install
+- Start Command: npm start
+- Health Check Path: /health
+
+BANCO DE DADOS E DADOS SALVOS
+O projeto usa atualmente um arquivo JSON. Sem configuração extra, ele fica em api/db.json e é criado quando o sistema grava a primeira informação. O .gitignore impede enviar esse arquivo ao GitHub.
+
+ATENÇÃO: o disco padrão do Render é temporário. Em um serviço gratuito, alterações locais podem desaparecer ao reiniciar, hibernar ou publicar uma nova versão. Para manter o arquivo JSON, é necessário um serviço pago com Persistent Disk. Nesse caso, adicione um disco com Mount Path /var/data e uma variável de ambiente DB_FILE com valor /var/data/db.json.
+
+O Render também oferece PostgreSQL gerenciado, mas mudar este aplicativo de JSON para PostgreSQL exige uma migração de código. O banco PostgreSQL gratuito do Render expira após 30 dias.
+
+SEGURANÇA
+Não envie api/db.json ao GitHub se ele contiver dados pessoais. Não use dados reais de pacientes neste protótipo: o app ainda precisa de autenticação, controle de permissões e proteção de dados adequados antes de qualquer uso real. Use apenas dados fictícios para demonstração.

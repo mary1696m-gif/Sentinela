@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container">
+  <h2>Sentinela <small>Sistema Hospitalar</small></h2>
+</div>
+
+<div class="container2 estreito">
+  <input id="usuario" placeholder="Usuário">
+  <input id="senha" type="password" placeholder="Senha">
+  <button onclick="login()">Entrar</button>
+</div>
+
+<script>
+function login() {
+  fetch("/login", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      usuario: usuario.value,
+      senha: senha.value
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if(!data.tipo) {
+      alert("Usuário ou senha incorretos.");
+      return;
+    }
+
+    // o almoxarifado lê o nome do usuário daqui
+    localStorage.setItem("hospital_user", JSON.stringify({ nome: data.usuario, tipo: data.tipo }));
+
+    if(data.tipo === "triagem") location.href = "triagem.html";
+    if(data.tipo === "medico") location.href = "medico.html";
+    if(data.tipo === "atendimento") location.href = "atendimento.html";
+  });
+
+}
+
+// Atalho: Ctrl + Alt + A abre admin.html
+window.addEventListener("keydown", function(e) {
+  if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "a") {
+    e.preventDefault();
+    window.location.href = "admim.html";
+  }
+});
+</script>
+</body>
+</html>

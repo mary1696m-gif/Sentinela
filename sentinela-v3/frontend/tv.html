@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Painel de chamadas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="tv-page">
+<div class="container">
+  <h2>Sentinela <small>Sistema Hospitalar</small></h2>
+</div>
+
+    <div class="tv-container">
+
+        <!-- PAINEL ESQUERDO -->
+        <div class="left-panel">
+
+            <!-- GUICHÊ -->
+            <div class="box local-box">
+                <div class="box-title" id="local-tipo">GUICHÊ</div>
+                <div class="local-number" id="local-numero">--</div>
+            </div>
+
+            <!-- HISTÓRICO -->
+            <div class="box history-box">
+                <div class="box-title">ÚLTIMAS CHAMADAS</div>
+                <ul id="history-list"></ul>
+            </div>
+
+        </div>
+
+
+        <!-- PAINEL DIREITO -->
+        <div class="right-panel">
+
+            <!-- PACIENTE -->
+            <div class="box patient-box">
+
+                <div class="box-title">PACIENTE</div>
+
+                <div class="patient-name" id="patient-name">
+                    AGUARDANDO...
+                </div>
+
+            </div>
+
+
+            
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        let ultimold = null;
+
+        function atualizar() {
+
+            fetch("/tv/chamada")
+
+                .then(r => r.json())
+
+                .then(data => {
+
+                    const chamada = data.chamada;
+                    const historico = data.historico || [];
+
+
+                    if (chamada) {
+
+                        // GUICHÊ
+                        document.getElementById("local-tipo").innerText =
+                            chamada.localTipo || "GUICHÊ";
+
+                        // NÚMERO DO GUICHÊ
+                        document.getElementById("local-numero").innerText =
+                            chamada.localNumero || "--";
+
+                        // PACIENTE
+                        document.getElementById("patient-name").innerText =
+                            chamada.paciente || "AGUARDANDO...";
+
+
+                        // ANIMAÇÃO
+                        if (chamada.id !== ultimold) {
+
+                            ultimold = chamada.id;
+
+                            const patientBox =
+                                document.querySelector(".patient-box");
+
+                            patientBox.classList.remove("flash");
+
+                            void patientBox.offsetWidth;
+
+                            patientBox.classList.add("flash");
+                        }
+                    }
+
+
+                    // HISTÓRICO
+                    const list =
+                        document.getElementById("history-list");
+
+                    list.innerHTML = "";
+
+
+                    historico.slice(0, 4).forEach(h => {
+
+                        const li = document.createElement("li");
+
+                        const tipo = h.localTipo
+                            ? h.localTipo.substring(0, 4)
+                            : "GUIC";
+
+                        li.innerText =
+                            `${tipo}.${h.localNumero} - ${h.paciente}`;
+
+                        list.appendChild(li);
+
+                    });
+
+                })
+
+                .catch(err =>
+                    console.log("Erro ao buscar chamada:", err)
+                );
+        }
+
+
+        atualizar();
+
+        setInterval(atualizar, 2000);
+
+    </script>
+
+</body>
